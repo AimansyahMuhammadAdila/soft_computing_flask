@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Tugas 4 - GA TSP | Soft Computing{% endblock %}
+
+{% block content %}
+<section class="content-section">
+  <div class="container">
+
+    <!-- Penjelasan Masalah -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-route"></i>
+        <span>Travelling Salesman Problem – Algoritma Genetika</span>
+      </div>
+      <div class="card-body-custom">
+        <p>Algoritma mencoba mencari rute terpendek untuk mengunjungi semua kota.</p>
+
+        <h6><b>Daftar Kota</b></h6>
+        <p>{{ cities }}</p>
+
+        <h6><b>Matriks Jarak</b></h6>
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped" style="background: rgba(255,255,255,0.5);">
+            <thead>
+              <tr>
+                <th>Kota</th>
+                {% for c in cities %}
+                <th>{{ c }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for i in range(cities|length) %}
+              <tr>
+                <td><b>{{ cities[i] }}</b></td>
+                {% for j in range(cities|length) %}
+                <td>{{ dist_matrix[i][j] }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Parameter -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-cog"></i>
+        <span>Parameter Algoritma Genetika</span>
+      </div>
+      <div class="card-body-custom">
+        <form method="POST" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Ukuran Populasi</label>
+            <input type="number" class="form-control" name="pop_size" value="{{ params.POP_SIZE }}" min="4" max="500"
+              required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Jumlah Generasi</label>
+            <input type="number" class="form-control" name="generations" value="{{ params.GENERATIONS }}" min="1"
+              max="500" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Crossover Rate</label>
+            <input type="number" step="0.01" class="form-control" name="pc" value="{{ params.PC }}" min="0" max="1"
+              required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Mutation Rate</label>
+            <input type="number" step="0.01" class="form-control" name="pm" value="{{ params.PM }}" min="0" max="1"
+              required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Elitism</label>
+            <input type="number" class="form-control" name="elite" value="{{ params.ELITE_SIZE }}" min="0" max="1">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Random Seed</label>
+            <input type="number" class="form-control" name="seed" value="{{ params.SEED }}">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary w-100 mt-2">
+              <i class="fas fa-play"></i> Jalankan Algoritma Genetika
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if best_route %}
+    <!-- Hasil Akhir -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-trophy"></i>
+        <span>Rute Terbaik</span>
+      </div>
+      <div class="card-body-custom">
+        <p><b>Rute:</b> {{ best_route }}</p>
+        <p><b>Jarak Total:</b> {{ best_dist }}</p>
+      </div>
+    </div>
+
+    <!-- Grafik Best vs Average -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-chart-line"></i>
+        <span>Grafik Best vs Average Distance</span>
+      </div>
+      <div class="card-body-custom">
+        <canvas id="evolutionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- History Generasi -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-history"></i>
+        <span>Riwayat Generasi</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover" style="background: rgba(255,255,255,0.5);">
+            <thead>
+              <tr>
+                <th>Generasi</th>
+                <th>Best Distance</th>
+                <th>Average Distance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for g in range(history_best|length) %}
+              <tr>
+                <td>{{ generation_labels[g] }}</td>
+                <td>{{ history_best[g] }}</td>
+                <td>{{ history_avg[g] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% if best_route %}
+<script>
+  const ctx = document.getElementById("evolutionChart");
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: {{ generation_labels| tojson }},
+    datasets: [
+    {
+      label: "Best Distance",
+      data: {{ history_best| tojson }},
+    borderColor: "#42A5F5",
+    fill: false,
+    tension: 0.4
+                },
+    {
+      label: "Average Distance",
+      data: {{ history_avg| tojson }},
+    borderColor: "#FFB300",
+    fill: false,
+    tension: 0.4
+                }
+  ]
+        },
+    options: {
+    responsive: true,
+    plugins: { legend: { position: "top" } },
+    scales: {
+      x: { title: { display: true, text: "Generasi" } },
+      y: { title: { display: true, text: "Distance" }, beginAtZero: false }
+    }
+  }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Tugas 3 - Algoritma Genetika | Soft Computing{% endblock %}
+
+{% block content %}
+<section class="content-section">
+  <div class="container">
+
+    <!-- Penjelasan Masalah -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-suitcase"></i>
+        <span>Penjelasan Masalah Knapsack & Algoritma Genetika</span>
+      </div>
+      <div class="card-body-custom">
+        <p><b>Knapsack Problem</b> adalah permasalahan optimisasi klasik di mana kita harus memilih kombinasi
+          barang
+          untuk memaksimalkan nilai tanpa melebihi kapasitas tas.</p>
+
+        <h6><b>Data Masalah</b></h6>
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped" style="background: rgba(255,255,255,0.5);">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Berat (kg)</th>
+                <th>Nilai ($)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for key, val in barang.items() %}
+              <tr>
+                <td><b>{{ key }}</b></td>
+                <td>{{ val['weight'] }}</td>
+                <td>{{ val['value'] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-2"><b>Kapasitas Tas Maksimal:</b> {{ capacity }} kg</p>
+      </div>
+    </div>
+
+    <!-- Form Parameter -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-cog"></i>
+        <span>Parameter Algoritma Genetika</span>
+      </div>
+      <div class="card-body-custom">
+        <form method="POST" class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Ukuran Populasi</label>
+            <input type="number" class="form-control" name="pop_size" value="{{ pop_size or 8 }}" min="4" max="100"
+              required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Jumlah Generasi</label>
+            <input type="number" class="form-control" name="generations" value="{{ generations or 8 }}" min="1"
+              max="100" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Crossover Rate</label>
+            <input type="number" step="0.1" class="form-control" name="crossover_rate"
+              value="{{ crossover_rate or 0.8 }}" min="0" max="1" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Mutation Rate</label>
+            <input type="number" step="0.01" class="form-control" name="mutation_rate"
+              value="{{ mutation_rate or 0.1 }}" min="0" max="1" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Random Seed</label>
+            <input type="number" class="form-control" name="seed" value="{{ seed or 42 }}" required>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="fas fa-play"></i> Jalankan Algoritma Genetika
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if final_result %}
+    <!-- Hasil Akhir -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-trophy"></i>
+        <span>Hasil Akhir Optimisasi</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="row">
+          <div class="col-md-6">
+            <h6><b>Solusi Terbaik</b></h6>
+            <p><b>Kromosom:</b> <code>{{ final_result['chromosome'] }}</code></p>
+            <p><b>Item Terpilih:</b>
+              {% if final_result['items'] %}
+              {{ ', '.join(final_result['items']) }}
+              {% else %}
+              Tidak ada
+              {% endif %}
+            </p>
+          </div>
+          <div class="col-md-6">
+            <h6><b>Metrics</b></h6>
+            <p><b>Total Berat:</b> {{ final_result['weight'] }} / {{ capacity }} kg</p>
+            <p><b>Total Nilai:</b> ${{ final_result['value'] }}</p>
+            <p><b>Fitness:</b> {{ final_result['fitness'] }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grafik Evolusi -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-chart-line"></i>
+        <span>Grafik Evolusi Fitness</span>
+      </div>
+      <div class="card-body-custom">
+        <canvas id="evolutionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- History Generasi -->
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom"><i class="fas fa-history"></i>
+        <span>History per Generasi</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover" style="background: rgba(255,255,255,0.5);">
+            <thead>
+              <tr>
+                <th>Generasi</th>
+                <th>Kromosom</th>
+                <th>Item</th>
+                <th>Berat</th>
+                <th>Nilai</th>
+                <th>Fitness</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for h in history %}
+              <tr>
+                <td>{{ h['generation'] }}</td>
+                <td><code>{{ h['chromosome'] }}</code></td>
+                <td>{{ ', '.join(h['items']) if h['items'] else '-' }}</td>
+                <td>{{ h['weight'] }}</td>
+                <td>{{ h['value'] }}</td>
+                <td>{{ h['fitness'] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% if final_result %}
+<script>
+  const ctx = document.getElementById("evolutionChart");
+  new Chart(ctx, {
+    type: "line",
+    data: {{ chart_data | tojson }},
+    options: {
+    responsive: true,
+    scales: {
+      x: { title: { display: true, text: "Generasi" } },
+      y: { title: { display: true, text: "Best Fitness" }, beginAtZero: true }
+    },
+    plugins: {
+      legend: { position: "top" },
+      tooltip: { callbacks: { label: ctx => 'Fitness: ' + ctx.parsed.y } }
+    }
+  }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Beranda - Soft Computing{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">Soft Computing</h1>
+        <p class="hero-subtitle">
+            Eksplorasi mendalam tentang teknologi komputasi adaptif yang meniru pola pikir manusia dalam
+            menyelesaikan masalah kompleks
+        </p>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="content-section">
+    <div class="container">
+        <!-- Card 1: Pengertian Soft Computing -->
+        <div class="info-card glass">
+            <div class="card-header-custom">
+                <i class="fas fa-lightbulb"></i>
+                <span>Pengertian Soft Computing</span>
+            </div>
+            <div class="card-body-custom">
+                <h5>Apa itu Soft Computing?</h5>
+                <p>
+                    Soft Computing adalah pendekatan komputasi yang bertoleransi terhadap ketidakpastian,
+                    ketidaktepatan, dan kebenaran parsial untuk mencapai tractability, robustness, dan solusi dengan
+                    biaya rendah. Berbeda dengan hard computing yang memerlukan presisi tinggi, soft computing lebih
+                    fleksibel dalam menghadapi masalah dunia nyata yang kompleks.
+                </p>
+                <h5>Karakteristik Utama:</h5>
+                <ul>
+                    <li>Toleran terhadap ketidakpastian dan data yang tidak lengkap</li>
+                    <li>Mampu beradaptasi dengan perubahan lingkungan</li>
+                    <li>Menghasilkan solusi yang cukup baik (good enough) daripada solusi optimal yang sulit dicapai
+                    </li>
+                    <li>Terinspirasi dari mekanisme biologis dan perilaku manusia</li>
+                    <li>Cocok untuk sistem yang kompleks dan non-linear</li>
+                </ul>
+                <h5>Komponen Utama Soft Computing:</h5>
+                <ul>
+                    <li>Fuzzy Logic (Logika Fuzzy)</li>
+                    <li>Neural Networks (Jaringan Saraf Tiruan)</li>
+                    <li>Evolutionary Computing (Komputasi Evolusioner)</li>
+                    <li>Machine Learning & Probabilistic Reasoning</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Card 2: Logika Fuzzy -->
+        <div class="info-card glass">
+            <div class="card-header-custom">
+                <i class="fas fa-adjust"></i>
+                <span>Logika Fuzzy (Fuzzy Logic)</span>
+            </div>
+            <div class="card-body-custom">
+                <h5>Pengenalan Logika Fuzzy</h5>
+                <p>
+                    Logika Fuzzy adalah metodologi komputasi yang memungkinkan sistem untuk bekerja dengan informasi
+                    yang tidak pasti atau kabur. Tidak seperti logika Boolean yang hanya mengenal nilai benar (1)
+                    atau salah (0), logika fuzzy memungkinkan nilai di antara 0 dan 1, mencerminkan tingkat
+                    kebenaran parsial.
+                </p>
+                <h5>Konsep Dasar:</h5>
+                <ul>
+                    <li><strong>Himpunan Fuzzy:</strong> Kumpulan elemen dengan tingkat keanggotaan yang bervariasi
+                        antara 0 dan 1</li>
+                    <li><strong>Fungsi Keanggotaan:</strong> Fungsi yang memetakan input ke derajat keanggotaan dalam
+                        himpunan fuzzy</li>
+                    <li><strong>Aturan Fuzzy:</strong> IF-THEN rules yang mendefinisikan hubungan antara input dan
+                        output</li>
+                    <li><strong>Fuzzifikasi:</strong> Proses mengubah nilai crisp menjadi nilai fuzzy</li>
+                    <li><strong>Defuzzifikasi:</strong> Proses mengubah nilai fuzzy kembali menjadi nilai crisp</li>
+                </ul>
+                <h5>Aplikasi Praktis:</h5>
+                <ul>
+                    <li>Sistem kontrol otomatis (AC, mesin cuci, kamera)</li>
+                    <li>Pengambilan keputusan dalam kondisi tidak pasti</li>
+                    <li>Sistem pakar dan diagnosis medis</li>
+                    <li>Pengenalan pola dan klasifikasi data</li>
+                    <li>Optimisasi proses industri</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Card 3: Neural Network -->
+        <div class="info-card glass">
+            <div class="card-header-custom">
+                <i class="fas fa-project-diagram"></i>
+                <span>Neural Network (Jaringan Saraf Tiruan)</span>
+            </div>
+            <div class="card-body-custom">
+                <h5>Pengenalan Neural Network</h5>
+                <p>
+                    Neural Network atau Jaringan Saraf Tiruan adalah model komputasi yang terinspirasi dari struktur
+                    dan fungsi otak manusia. Sistem ini terdiri dari unit pemrosesan sederhana (neuron) yang saling
+                    terhubung dan bekerja secara paralel untuk memproses informasi.
+                </p>
+                <h5>Arsitektur Dasar:</h5>
+                <ul>
+                    <li><strong>Input Layer:</strong> Lapisan yang menerima data input dari lingkungan eksternal</li>
+                    <li><strong>Hidden Layer:</strong> Lapisan tersembunyi yang melakukan pemrosesan dan ekstraksi fitur
+                    </li>
+                    <li><strong>Output Layer:</strong> Lapisan yang menghasilkan prediksi atau klasifikasi akhir</li>
+                    <li><strong>Weights & Bias:</strong> Parameter yang menentukan kekuatan koneksi antar neuron</li>
+                    <li><strong>Activation Function:</strong> Fungsi yang menentukan output neuron (sigmoid, ReLU, tanh)
+                    </li>
+                </ul>
+                <h5>Proses Pembelajaran:</h5>
+                <ul>
+                    <li><strong>Forward Propagation:</strong> Data mengalir dari input ke output melalui jaringan</li>
+                    <li><strong>Loss Calculation:</strong> Menghitung kesalahan antara prediksi dan nilai aktual</li>
+                    <li><strong>Backpropagation:</strong> Menyebarkan error kembali untuk memperbarui weights</li>
+                    <li><strong>Gradient Descent:</strong> Algoritma optimisasi untuk meminimalkan error</li>
+                </ul>
+                <h5>Aplikasi Modern:</h5>
+                <ul>
+                    <li>Computer Vision dan pengenalan gambar</li>
+                    <li>Natural Language Processing (NLP)</li>
+                    <li>Speech recognition dan synthesis</li>
+                    <li>Autonomous vehicles dan robotika</li>
+                    <li>Prediksi dan forecasting</li>
+                    <li>Game AI dan recommendation systems</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Tugas 2 - Fuzzy Sugeno | Soft Computing{% endblock %}
+
+{% block content %}
+<section class="content-section">
+  <div class="container">
+
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom">
+        <i class="fas fa-clipboard-list"></i>
+        <span>Penjelasan Soal & Metode Sugeno</span>
+      </div>
+      <div class="card-body-custom">
+        <p>
+          Pada sistem ini, kita akan membuat <b>pengendali kecepatan kipas</b> menggunakan metode <b>Fuzzy
+            Sugeno</b>.
+          Terdapat dua input utama: <b>Suhu (°C)</b> dan <b>Kelembapan (%)</b>, dengan satu output:
+          <b>Kecepatan Kipas</b>.
+        </p>
+
+        <h6><b>Fungsi Keanggotaan</b></h6>
+        <ul>
+          <li><b>Suhu:</b> Dingin (0–25), Normal (20–50), Panas (40–100)</li>
+          <li><b>Kelembapan:</b> Rendah (0–40), Sedang (30–70), Tinggi (60–100)</li>
+        </ul>
+
+        <h6><b>Aturan Fuzzy (Rule Base)</b></h6>
+        <ol>
+          <li>IF Suhu <b>Dingin</b> AND Kelembapan <b>Rendah</b> THEN Kecepatan = 20</li>
+          <li>IF Suhu <b>Normal</b> AND Kelembapan <b>Sedang</b> THEN Kecepatan = 60</li>
+          <li>IF Suhu <b>Panas</b> AND Kelembapan <b>Tinggi</b> THEN Kecepatan = 90</li>
+        </ol>
+
+        <h6><b>Penjelasan Metode Sugeno</b></h6>
+        <p>
+          Metode <b>Sugeno</b> menggunakan model output berbentuk persamaan linear atau konstanta untuk setiap
+          rule.
+          Hasil akhir dihitung dengan <b>rata-rata berbobot</b> dari tiap aturan aktif:
+        </p>
+        <div class="alert alert-light mt-2">
+          <code>Z = (α₁z₁ + α₂z₂ + α₃z₃) / (α₁ + α₂ + α₃)</code>
+        </div>
+        <p class="mt-2">
+          Di mana <b>α</b> adalah derajat aktivasi dari setiap aturan, dan <b>z</b> adalah nilai output
+          masing-masing rule.
+        </p>
+      </div>
+    </div>
+
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom">
+        <i class="fas fa-calculator"></i>
+        <span>Implementasi Perhitungan</span>
+      </div>
+      <div class="card-body-custom">
+        <form method="POST" class="row g-3">
+          <div class="col-md-4">
+            <label for="suhu" class="form-label fw-semibold">Suhu (°C)</label>
+            <input type="number" step="0.1" class="form-control" id="suhu" name="suhu" value="{{ suhu or '' }}"
+              required>
+          </div>
+          <div class="col-md-4">
+            <label for="kelembapan" class="form-label fw-semibold">Kelembapan (%)</label>
+            <input type="number" step="0.1" class="form-control" id="kelembapan" name="kelembapan"
+              value="{{ kelembapan or '' }}" required>
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Hitung</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if hasil %}
+    <div class="info-card glass mb-4">
+      <div class="card-header-custom">
+        <i class="fas fa-chart-line"></i>
+        <span>Hasil Perhitungan</span>
+      </div>
+      <div class="card-body-custom">
+        <p>Berdasarkan input suhu <b>{{ suhu }}°C</b> dan kelembapan <b>{{ kelembapan }}%</b>,
+          maka kecepatan kipas hasil fuzzy Sugeno adalah:</p>
+        <div class="text-center display-6 fw-bold text-primary mb-4">{{ "%.2f"|format(hasil) }}</div>
+
+        <div class="row">
+          <div class="col-md-8">
+            <canvas id="fuzzyChart"></canvas>
+          </div>
+          <div class="col-md-4">
+            <canvas id="ruleChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% if hasil %}
+<script>
+  // Data Chart Linear (tanpa gelombang)
+  const fuzzyCtx = document.getElementById("fuzzyChart");
+  new Chart(fuzzyCtx, {
+    type: "line",
+    data: {{ chart_fuzzy | tojson }},
+    options: {
+    responsive: true,
+    elements: { line: { tension: 0 } }, // garis lurus
+    scales: {
+      x: { title: { display: true, text: "Nilai (0–100)" } },
+      y: { title: { display: true, text: "Derajat Keanggotaan" }, min: 0, max: 1 }
+    },
+    plugins: { legend: { position: "top" } }
+  }
+    });
+
+  // Aktivasi Rule Chart
+  const ruleCtx = document.getElementById("ruleChart");
+  new Chart(ruleCtx, {
+    type: "bar",
+    data: {{ chart_output | tojson }},
+    options: {
+    responsive: true,
+    scales: { y: { min: 0, max: 1 } },
+    plugins: { legend: { display: false } }
+  }
+    });
+</script>
+{% endif %}
+{% endblock %}
